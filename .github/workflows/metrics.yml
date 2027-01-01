@@ -18,6 +18,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Validate metrics token
+        env:
+          GH_TOKEN: ${{ secrets.METRICS_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::METRICS_TOKEN is missing. Add a valid token in repository Actions secrets."
+            exit 1
+          fi
+          gh api graphql -f query='query { viewer { login } }' --jq '.data.viewer.login' > /dev/null
+
       # 基础信息（顺带了几个小插件）
       - name: base
         uses: lowlighter/metrics@v3.34
